@@ -19,6 +19,21 @@ A big, fast and persistent queue based on memory mapped file.
 8. **Simple&Light-weight**: current number of source files is 12 and the library jar is less than 30K.
 
 
+## Building and Releasing
+
+CI runs in GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)) on JDK 11 and Maven 3.9.x:
+1. **Build and Tests** - on every push and pull request:
+   `mvn --file pom.xml --settings .settings.xml clean install`
+2. **Deploy snapshot to OSS** - on a push to the `1.1.x` release branch, deploys the snapshot to the Central Portal snapshot repository.
+3. **Release to Maven Central** - on an `ikasan-bigqueue-*` tag, signs the artifacts with GPG and uploads them to the
+   Central Portal (`-Prelease-sign-artifacts`). The upload is not published automatically: log in to
+   https://central.sonatype.com/publishing/deployments, check the deployment passed validation and select Publish.
+
+The workflow needs these GitHub Actions secrets (Settings -> Secrets and variables -> Actions):
+- repository secrets `OSS_IKASAN_USER` and `OSS_IKASAN_PASS` (a Central Portal user token);
+- in the `release` environment, `GPG_SECRET_KEYS` and `GPG_OWNERTRUST` (base64 of the exported secret key and
+  ownertrust) and `GPG_PASSPHRASE`.
+
 ## The Big Picture
 
 ###Memory Mapped Sliding Window
